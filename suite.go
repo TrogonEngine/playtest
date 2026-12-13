@@ -87,29 +87,7 @@ func (s Suite[S]) Run(ctx context.Context, dir string, names []string, report fu
 		}
 		c := Case{Name: name}
 		sc, err := s.readScenario(root, &c)
-		if err == nil && ctx.Err() == nil {
-			err = s.Simulate(ctx, sc, &c)
-		}
-		if err != nil {
-			c.Failure = err.Error()
-			if c.Failure == "" {
-				c.Failure = "simulation failed"
-			}
-		}
-		var f *Fault
-		if s.CheckFault != nil && ctx.Err() == nil {
-			if c.Failure != "" {
-				f = &Fault{Status: Skipped, Detail: "baseline failed"}
-			} else {
-				fault := s.CheckFault(ctx, sc)
-				switch fault.Status {
-				case Detected, Failed, Skipped:
-				default:
-					fault.Status, fault.Detail = Failed, "invalid fault status"
-				}
-				f = &fault
-			}
-		}
+		c, f := s.run(ctx, c, sc, err)
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -117,6 +95,64 @@ func (s Suite[S]) Run(ctx context.Context, dir string, names []string, report fu
 	}
 	return ctx.Err()
 }
+
+// RunData runs one scenario given as bytes, as [Suite.Run] runs a file
+// of the same content: the same limits, parsing, hashing, simulation and
+// fault check, so both report the same Case and Fault. name labels the
+// case and follows the same rules as a file stem. The error is non-nil
+// only for an invalid request or cancellation.
+func (s Suite[S]) RunData(ctx context.Context, name string, data []byte) (Case, *Fault, error) {
+	if err := ctx.Err(); err != nil {
+		return Case{}, nil, err
+	}
+	if s.Parse == nil || s.Simulate == nil {
+		return Case{}, nil, errors.New("missing scenario parser or simulation")
+	}
+	if !validName(name) {
+		return Case{}, nil, errors.New("invalid scenario name")
+	}
+	c := Case{Name: name}
+	var sc S
+	err := errors.New("invalid scenario file")
+	if len(data) <= maxScenarioBytes {
+		sc, err = s.parse(data, &c)
+	}
+	c, f := s.run(ctx, c, sc, err)
+	if err := ctx.Err(); err != nil {
+		return Case{}, nil, err
+	}
+	return c, f, nil
+}
+
+// run simulates a parsed scenario, or records the read error, then checks
+// its fault.
+func (s Suite[S]) run(ctx context.Context, c Case, sc S, err error) (Case, *Fault) {
+	if err == nil && ctx.Err() == nil {
+		err = s.Simulate(ctx, sc, &c)
+	}
+	if err != nil {
+		c.Failure = err.Error()
+		if c.Failure == "" {
+			c.Failure = "simulation failed"
+		}
+	}
+	if s.CheckFault == nil || ctx.Err() != nil {
+		return c, nil
+	}
+	if c.Failure != "" {
+		return c, &Fault{Status: Skipped, Detail: "baseline failed"}
+	}
+	fault := s.CheckFault(ctx, sc)
+	switch fault.Status {
+	case Detected, Failed, Skipped:
+	default:
+		fault.Status, fault.Detail = Failed, "invalid fault status"
+	}
+	return c, &fault
+}
+
+// maxScenarioBytes caps one scenario's input.
+const maxScenarioBytes = 1 << 20
 
 func (s Suite[S]) readScenario(dir *os.Root, c *Case) (S, error) {
 	var zero S
@@ -129,14 +165,19 @@ func (s Suite[S]) readScenario(dir *os.Root, c *Case) (S, error) {
 	if err != nil {
 		return zero, errors.New("cannot open scenario")
 	}
-	const maxBytes = 1 << 20
-	data, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
+	data, err := io.ReadAll(io.LimitReader(f, maxScenarioBytes+1))
 	if closeErr := f.Close(); closeErr != nil {
 		return zero, errors.New("cannot close scenario")
 	}
-	if err != nil || len(data) > maxBytes {
+	if err != nil || len(data) > maxScenarioBytes {
 		return zero, errors.New("invalid scenario file")
 	}
+	return s.parse(data, c)
+}
+
+// parse validates a scenario's bytes and records their hash.
+func (s Suite[S]) parse(data []byte, c *Case) (S, error) {
+	var zero S
 	sc, err := s.Parse(bytes.NewReader(data))
 	if err != nil {
 		// A parser may quote sensitive or arbitrarily long input in errors.
