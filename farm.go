@@ -21,6 +21,9 @@ type FarmReport struct {
 	Workers int `json:"workers"`
 	// Trials is the number of seeds run to an outcome, crashes included.
 	Trials int `json:"trials"`
+	// Started counts the worker processes this run started; workers
+	// kept from an earlier run are not counted.
+	Started int `json:"started"`
 	// Restarts counts worker processes started again after a crash.
 	Restarts int `json:"restarts,omitempty"`
 	// Truncated: the run's wall-clock deadline passed first.
