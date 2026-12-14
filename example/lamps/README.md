@@ -7,3 +7,14 @@ cd testdata && GOWORK=off go run ../cmd/lamps-playtest
 ```
 
 The command runs the saved scene. `Lab` runs the open, possibly unsaved scene for an editor. Both report the same first failed action, seed, tick and hash. Each run simulates a decoded copy, so a cancelled run returns no result and leaves the scene unchanged.
+
+## Regression bundles
+
+```sh
+cd testdata && GOWORK=off go run ../cmd/lamps-playtest -export ../../../storm.regression.json
+cd ../../.. && GOWORK=off go run ./example/lamps/cmd/lamps-playtest -replay storm.regression.json
+```
+
+`-export` writes the first failed case with its scenario, scene, seed, first mismatch and build. The same run writes the same bytes. Paths are relative to the module; credentials and home paths are removed. `-suggestion file.json` records the agent that wrote the scenario; its prompt and reply are kept only with `-include-conversation`, and never their credentials. A scenario or scene that contains a credential or a local path is not exported.
+
+`-replay` runs the bundle in any checkout and prints the expected and actual mismatch. It exits with an error unless step, action, tick, hash and failure match. A bundle from another playtest version, edited after export or with an input that no longer matches its hash is rejected.
