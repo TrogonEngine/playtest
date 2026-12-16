@@ -2,7 +2,7 @@
 
 Replay scenarios against your game and learn the first step, tick and state hash where one fails. It needs no window, renderer or engine.
 
-[Guide](https://trogonengine.github.io/guide/#playtest) · [All modules](https://trogonengine.github.io/#modules) · [Changelog](CHANGELOG.md)
+[Documentation](https://trogonengine.github.io/docs/playtest/) · [All modules](https://trogonengine.github.io/docs/#modules) · [Changelog](CHANGELOG.md)
 
 ## Install
 
