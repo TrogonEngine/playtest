@@ -32,7 +32,7 @@ func DecodeScene(data []byte) (*Scene, error) {
 	var s Scene
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&s); err != nil || dec.More() || s.Lamps == nil {
+	if err := dec.Decode(&s); err != nil || dec.Decode(new(json.RawMessage)) != io.EOF || s.Lamps == nil {
 		return nil, errors.New("invalid scene")
 	}
 	return &s, nil
@@ -148,7 +148,7 @@ func (p Project) Parse(r io.Reader) (Scenario, error) {
 	if err := dec.Decode(&sc); err != nil {
 		return Scenario{}, err
 	}
-	if dec.More() {
+	if dec.Decode(new(json.RawMessage)) != io.EOF {
 		return Scenario{}, errors.New("trailing data")
 	}
 	if len(sc.Steps) == 0 || len(sc.Steps) > MaxSteps {

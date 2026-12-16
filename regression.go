@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"os/exec"
@@ -290,7 +291,7 @@ func OpenBundle(data []byte, project string) (*Bundle, error) {
 	var b Bundle
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&b); err != nil || dec.More() {
+	if err := dec.Decode(&b); err != nil || dec.Decode(new(json.RawMessage)) != io.EOF {
 		return nil, errors.New("invalid bundle: not a single JSON object with known fields")
 	}
 	if b.Format != BundleFormat {
