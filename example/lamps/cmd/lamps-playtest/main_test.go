@@ -283,6 +283,18 @@ func TestSecondCheckoutReproduces(t *testing.T) {
 	}
 }
 
+func TestReadSuggestionRequiresOneObject(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "suggestion.json")
+	for _, data := range []string{`null`, `{"agent":"writer"}}`, `{"agent":"writer"}]`} {
+		if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readSuggestion(path); err == nil {
+			t.Errorf("accepted %q", data)
+		}
+	}
+}
+
 // TestExportRedacts exports a run whose scene and scenarios live in the
 // home directory, whose environment holds credentials and whose
 // suggestion carries a prompt and model reply quoting them. The bundle
