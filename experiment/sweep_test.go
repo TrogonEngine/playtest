@@ -33,6 +33,10 @@ func (f *fixture) Restore() error {
 		if f.restores == 3 {
 			return errFixture
 		}
+	case "cancel-cleanup":
+		if f.restores == 3 {
+			f.cancel()
+		}
 	}
 	return nil
 }
@@ -47,7 +51,7 @@ func (f *fixture) Configure(value int) error {
 func (f *fixture) Step() (int, bool, error) {
 	f.tick++
 	f.hash = f.tick + 10
-	if f.cancel != nil {
+	if f.fault == "cancel" {
 		f.cancel()
 	}
 	if f.fault == "step" {
@@ -96,14 +100,12 @@ func TestSweep(t *testing.T) {
 }
 
 func TestSweepRejectsPartialEvidence(t *testing.T) {
-	for _, fault := range []string{"configure", "step", "restore", "cleanup", "tick", "timeout", "early", "late", "changed", "path", "cancel"} {
+	for _, fault := range []string{"configure", "step", "restore", "cleanup", "tick", "timeout", "early", "late", "changed", "path", "cancel", "cancel-cleanup"} {
 		t.Run(fault, func(t *testing.T) {
 			f := &fixture{fault: fault}
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
-			if fault == "cancel" {
-				f.cancel = cancel
-			}
+			f.cancel = cancel
 			samples, err := experiment.Sweep(ctx, experiment.Plan{Min: 7, Max: 7, MaxSteps: 3}, f)
 			if err == nil || samples != nil {
 				t.Fatalf("returned %+v, %v", samples, err)
@@ -116,7 +118,7 @@ func TestSweepRejectsPartialEvidence(t *testing.T) {
 				if !errors.Is(err, errFixture) {
 					t.Fatal(err)
 				}
-			case "cancel":
+			case "cancel", "cancel-cleanup":
 				if !errors.Is(err, context.Canceled) {
 					t.Fatal(err)
 				}
