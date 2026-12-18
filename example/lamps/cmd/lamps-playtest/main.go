@@ -145,13 +145,13 @@ func readSuggestion(path string) (*playtest.Suggestion, error) {
 	if err != nil {
 		return nil, errors.New("cannot read suggestion")
 	}
-	var s playtest.Suggestion
+	var s *playtest.Suggestion
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	if dec.Decode(&s) != nil || dec.More() {
+	if dec.Decode(&s) != nil || s == nil || dec.Decode(new(json.RawMessage)) != io.EOF {
 		return nil, errors.New("invalid suggestion: want {\"agent\", \"prompt\", \"reply\"}")
 	}
-	return &s, nil
+	return s, nil
 }
 
 func writeBundle(path string, run playtest.Run, opts playtest.ExportOptions) error {

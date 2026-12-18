@@ -191,6 +191,8 @@ func TestOpenBundleRejects(t *testing.T) {
 		want string
 	}{
 		{[]byte("{}{}"), "invalid bundle"},
+		{append(bytes.Clone(data), '}'), "invalid bundle"},
+		{append(bytes.Clone(data), ']'), "invalid bundle"},
 		{append(bytes.Clone(bytes.TrimSuffix(bytes.TrimSpace(data), []byte("}"))), `,"extra":1}`...), "invalid bundle"},
 		{bytes.Repeat([]byte(" "), MaxBundleBytes+1), "larger than"},
 		{data[:len(data)/2], "invalid bundle"},
