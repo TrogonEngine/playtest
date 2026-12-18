@@ -78,6 +78,17 @@ func TestHashFollowsSeedAndState(t *testing.T) {
 	}
 }
 
+func TestRejectTrailingDelimiters(t *testing.T) {
+	for _, tail := range []string{"}", "]"} {
+		if _, err := DecodeScene([]byte(`{"lamps":{}}` + tail)); err == nil {
+			t.Errorf("scene accepted trailing %q", tail)
+		}
+		if _, err := Default().Parse(strings.NewReader(`{"steps":[{"action":"wait"}]}` + tail)); err == nil {
+			t.Errorf("scenario accepted trailing %q", tail)
+		}
+	}
+}
+
 func TestParseRejects(t *testing.T) {
 	for _, in := range []string{
 		``,

@@ -61,9 +61,15 @@ func Sweep[T comparable](ctx context.Context, plan Plan, p Probe[T]) (samples []
 		return nil
 	}
 	defer func() {
-		if cleanup := restore(); cleanup != nil {
-			samples = nil
+		cleanup := restore()
+		if err == nil {
+			err = ctx.Err() // The final restore can also be cancelled.
+		}
+		if cleanup != nil {
 			err = errors.Join(err, cleanup)
+		}
+		if err != nil {
+			samples = nil
 		}
 	}()
 	n := int(span) + 1
@@ -86,9 +92,6 @@ func Sweep[T comparable](ctx context.Context, plan Plan, p Probe[T]) (samples []
 				return nil, fmt.Errorf("value %d: %w", value, err)
 			}
 		}
-	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
 	}
 	return samples, nil
 }
