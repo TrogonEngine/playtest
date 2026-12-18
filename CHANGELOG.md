@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.1.0-alpha.4 - 2026-12-16
+
+### Fixed
+
+- fix: reject malformed replay inputs and discard cancelled sweeps ([#9](https://github.com/TrogonEngine/playtest/pull/9))
+
+[Full comparison](https://github.com/TrogonEngine/playtest/compare/v0.1.0-alpha.3...v0.1.0-alpha.4)
+
+## v0.1.0-alpha.3 - 2026-12-14
+
+### Added
+
+- feat: export a failed case as a portable regression bundle ([#4](https://github.com/TrogonEngine/playtest/pull/4))
+
+[Full comparison](https://github.com/TrogonEngine/playtest/compare/v0.1.0-alpha.2...v0.1.0-alpha.3)
+
 ## v0.1.0-alpha.2 - 2026-12-14
 
 ### Added
