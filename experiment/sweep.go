@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 )
 
 // Plan sweeps every integer from Min through Max in the caller's units.
@@ -124,6 +125,9 @@ func trial[T comparable](ctx context.Context, p Probe[T], tick uint64, value, li
 			if p.Tick() != tick+uint64(step) {
 				return fmt.Errorf("step %d: unexpected tick %d", step, p.Tick())
 			}
+		}
+		if done && !reflect.ValueOf(&out).Elem().Comparable() {
+			return fmt.Errorf("step %d: observation %T is not comparable", step, out)
 		}
 		h := p.Hash()
 		if !repeat {
