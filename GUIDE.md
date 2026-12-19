@@ -1,8 +1,8 @@
-# Trogon Playtest
+# Run scenarios and compare replays
 
 Replay scenarios against your game and learn the first step, tick and state hash where one fails. It needs no window, renderer or engine.
 
-[Documentation](https://trogonengine.github.io/docs/playtest/) · [All modules](https://trogonengine.github.io/docs/#modules) · [Changelog](CHANGELOG.md)
+[Documentation](https://trogonengine.github.io/docs/playtest/) · [All modules](https://trogonengine.github.io/docs/modules/) · [Changelog](https://trogonengine.github.io/docs/changelogs/playtest/)
 
 ## Install
 
@@ -108,6 +108,6 @@ GOWORK=off CGO_ENABLED=0 go test -short ./...
 
 ## Releases and license
 
-Trogon is before 1.0, so a release can change an API or a file format in place. Each module has its own [version](VERSION) and tag. The [SDK](https://github.com/TrogonEngine/trogon) tests updates before it adopts them. See the [release policy](https://github.com/TrogonEngine/trogon/blob/main/docs/versions.md).
+Trogon is before 1.0, so a release can change an API or a file format in place. Each module has its own [version](VERSION) and tag. The [SDK](https://trogonengine.github.io/docs/trogon/) tests updates before it adopts them. See the [release policy](https://trogonengine.github.io/docs/trogon/versions/).
 
 No license has been chosen for this module yet.
