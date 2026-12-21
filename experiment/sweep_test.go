@@ -80,6 +80,21 @@ func (f *fixture) Step() (int, bool, error) {
 	return 5, f.tick == 2, nil
 }
 
+type sliceProbe struct{ fixture }
+
+func (p *sliceProbe) Step() (any, bool, error) {
+	p.tick++
+	return []int{1}, true, nil
+}
+
+func TestSweepRejectsIncomparableObservation(t *testing.T) {
+	p := new(sliceProbe)
+	samples, err := experiment.Sweep[any](t.Context(), experiment.Plan{MaxSteps: 1}, p)
+	if err == nil || !strings.Contains(err.Error(), "not comparable") || samples != nil || p.Tick() != 0 {
+		t.Fatalf("samples %v, tick %d, error %v", samples, p.Tick(), err)
+	}
+}
+
 func TestSweep(t *testing.T) {
 	f := new(fixture)
 	samples, err := experiment.Sweep(t.Context(), experiment.Plan{Min: -1, Max: 1, MaxSteps: 2}, f)
