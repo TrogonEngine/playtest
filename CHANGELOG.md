@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.0 - 2026-12-21
+
+### Changed
+
+- Preserve cancellation during the final playtest sweep restore ([#11](https://github.com/TrogonEngine/playtest/pull/11))
+- Reject incomparable observations in experiment sweeps ([#15](https://github.com/TrogonEngine/playtest/pull/15))
+- Connect Trogon Playtest to the GitHub Pages guides ([#14](https://github.com/TrogonEngine/playtest/pull/14))
+- Handle cancellation and cleanup in playtest sweeps ([#12](https://github.com/TrogonEngine/playtest/pull/12))
+
+[Full comparison](https://github.com/TrogonEngine/playtest/compare/v0.1.0-alpha.4...v0.1.0)
+
 ## v0.1.0-alpha.4 - 2026-12-16
 
 ### Fixed
