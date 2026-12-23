@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.2 - 2026-12-23
+
+### Changed
+
+- chore: ignore build output, caches and local settings ([#18](https://github.com/TrogonEngine/playtest/pull/18))
+
+[Full comparison](https://github.com/TrogonEngine/playtest/compare/v0.1.1...v0.1.2)
+
 ## v0.1.1 - 2026-12-21
 
 ### Fixed
